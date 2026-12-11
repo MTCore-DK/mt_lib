@@ -52,6 +52,9 @@ client_scripts {
     'modules/ui/input.lua',
     'modules/ui/menu.lua',
 
+    -- Compatibility
+    'modules/ox_compat/client.lua',
+
     -- Callbacks
     'modules/callbacks/client.lua',
 
@@ -81,5 +84,8 @@ server_scripts {
     'modules/permissions/server.lua',
 
     -- Inventory
-    'modules/inventory/server.lua'
+    'modules/inventory/server.lua',
+
+    -- Version
+    'modules/version/server.lua'
 }
