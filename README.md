@@ -43,6 +43,10 @@ ensure my_resource
 
 The public resource name must be `mt_lib` when you call it through `exports.mt_lib`.
 
+### Troubleshooting missing script warnings
+
+If the server reports that it cannot find `modules/ox_compat/client.lua` or `modules/version/server.lua`, check that it is loading the current `mt_lib` resource files. The current `fxmanifest.lua` does not reference these scripts, and they are not included in this version. Update or replace the resource folder with the matching repository version, then restart it. If you are using a custom fork that requires either script, restore the corresponding file or remove its stale entry from `fxmanifest.lua`.
+
 ---
 
 ## 🔔 Notifications
