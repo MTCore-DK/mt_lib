@@ -99,19 +99,44 @@ select {
 
 .toast-container {
     position: fixed;
-
-    top: 3.5vh;
-    right: 2vw;
-
     width: 340px;
     max-width: calc(100vw - 40px);
-
     display: flex;
     flex-direction: column;
-
     gap: 8px;
-
     z-index: 1000;
+}
+
+.toast-container.top-right {
+    top: 3.5vh;
+    right: 2vw;
+}
+
+.toast-container.top-left {
+    top: 3.5vh;
+    left: 2vw;
+}
+
+.toast-container.top-center {
+    top: 3.5vh;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.toast-container.bottom-right {
+    right: 2vw;
+    bottom: 3.5vh;
+}
+
+.toast-container.bottom-left {
+    left: 2vw;
+    bottom: 3.5vh;
+}
+
+.toast-container.bottom-center {
+    bottom: 3.5vh;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 

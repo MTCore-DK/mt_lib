@@ -93,15 +93,10 @@ end
 -- =========================================================
 
 function mt.lib.hideMenu()
-
     SendNUIMessage({
         action = 'hideMenu'
     })
-
-    SetNuiFocus(
-        false,
-        false
-    )
+    SetNuiFocus(false, false)
 end
 
 
@@ -113,7 +108,7 @@ RegisterNUICallback(
     'menuSelect',
     function(data, cb)
 
-        local menuId = data.id
+        local menuId = data and data.id
 
         local menu = menus[menuId]
 

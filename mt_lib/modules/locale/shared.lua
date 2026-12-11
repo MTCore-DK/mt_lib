@@ -61,6 +61,7 @@ if not mt.locale then
 
     mt.locale =
         loadLocale('en')
+    localeName = 'en'
 end
 
 

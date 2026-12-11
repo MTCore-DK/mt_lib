@@ -1,13 +1,13 @@
-mt.lib = {}
+mt = mt or {}
+mt.lib = mt.lib or {}
 
 local function log(message)
-    print(('[mt-lib] %s'):format(message))
+    print(('[mt_lib] %s'):format(message))
 end
 
-if mt.config.txAdminClean then
-    log('Loaded with txAdmin cleanup %true%')
-else
-    log('%MESSAGE%')
+log('Resource loaded')
+if mt.config and mt.config.txAdminClean then
+    log('txAdmin cleanup enabled')
 end
 
 mt.lib.initialized = true

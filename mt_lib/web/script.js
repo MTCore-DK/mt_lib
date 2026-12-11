@@ -85,6 +85,7 @@ let currentInputFields = [];
 let radialVisible = false;
 let menuVisible = false;
 let inputVisible = false;
+let currentMenuId = null;
 
 
 /* =========================================================
@@ -160,7 +161,7 @@ window.addEventListener("message", (event) => {
 
         case "menu":
             showMenu(
-                data.menu || {}
+                data
             );
             break;
 
@@ -263,6 +264,20 @@ function showToast(data) {
         data.icon ||
         icons[type];
 
+    const positions = [
+        "top-right",
+        "top-left",
+        "top-center",
+        "bottom-right",
+        "bottom-left",
+        "bottom-center"
+    ];
+    const position = positions.includes(data.position)
+        ? data.position
+        : "top-right";
+
+    toastContainer.className = `toast-container ${position}`;
+
 
     const toast =
         document.createElement("div");
@@ -298,6 +313,16 @@ function showToast(data) {
 
     toastContainer.appendChild(toast);
 
+    const maxVisible = Math.max(
+        Number(data.maxVisible) || 5,
+        1
+    );
+    const visibleToasts =
+        toastContainer.querySelectorAll(".toast");
+    if (visibleToasts.length > maxVisible) {
+        removeToast(visibleToasts[0]);
+    }
+
 
     const timeout =
         setTimeout(() => {
@@ -321,19 +346,7 @@ function removeToast(toast) {
     if (!toast || !toast.parentNode) {
         return;
     }
-
-
-    toast.style.animation =
-        "toast-out 0.2s ease forwards";
-
-
-    setTimeout(() => {
-
-        if (toast.parentNode) {
-            toast.remove();
-        }
-
-    }, 200);
+    toast.remove();
 }
 
 
@@ -618,12 +631,14 @@ function hideTarget() {
    MENU
 ========================================================= */
 
-function showMenu(menu) {
+function showMenu(data) {
 
     if (!menuContainer) {
         return;
     }
 
+    const menu = data.menu || {};
+    currentMenuId = data.id || null;
 
     menuVisible = true;
 
@@ -653,7 +668,8 @@ function showMenu(menu) {
 
             createMenuItem(
                 item,
-                index
+                index,
+                currentMenuId
             );
         }
     );
@@ -675,7 +691,8 @@ function showMenu(menu) {
                 hideMenu();
 
                 sendNuiCallback(
-                    "menuClose"
+                    "menuClose",
+                    { id: currentMenuId }
                 );
             };
     }
@@ -688,7 +705,8 @@ function showMenu(menu) {
 
 function createMenuItem(
     item,
-    index
+    index,
+    menuId
 ) {
 
     const element =
@@ -757,9 +775,7 @@ function createMenuItem(
                 sendNuiCallback(
                     "menuSelect",
                     {
-                        id:
-                            item.id ||
-                            index,
+                        id: menuId,
 
                         value:
                             item.value
@@ -1155,11 +1171,11 @@ if (inputForm) {
 
                     } else {
 
-                        result[
-                            field.name ||
-                            index
-                        ] =
-                            element.value;
+                        const value = element.value;
+                        result[field.name || index] =
+                            field.type === "number" && value !== ""
+                                ? Number(value)
+                                : value;
                     }
                 }
             );
@@ -1495,7 +1511,8 @@ document.addEventListener(
             hideMenu();
 
             sendNuiCallback(
-                "menuClose"
+                "menuClose",
+                { id: currentMenuId }
             );
 
             return;

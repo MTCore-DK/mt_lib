@@ -118,20 +118,14 @@ end
 -- =========================================================
 
 function mt.lib.getPlayers()
-
     local players = {}
-
-    for _, playerId in ipairs(
-        GetPlayers()
-    ) do
-
-        local src =
-            tonumber(playerId)
-
-        players[#players + 1] =
-            mt.lib.getPlayer(src)
+    for _, playerId in ipairs(GetPlayers()) do
+        local src = tonumber(playerId)
+        local player = mt.lib.getPlayer(src)
+        if player then
+            players[#players + 1] = player
+        end
     end
-
     return players
 end
 

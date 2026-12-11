@@ -18,8 +18,10 @@ function mt.lib.progress(data)
     end
 
 
-    local duration =
-        tonumber(data.duration) or 3000
+    local config = mt.config and mt.config.progress or {}
+    local duration = tonumber(data.duration) or tonumber(config.duration) or 3000
+    local icon = data.icon or config.icon or '⏳'
+    local color = data.color or config.color or 'primary'
 
     if duration < 0 then
         duration = 0
@@ -36,9 +38,9 @@ function mt.lib.progress(data)
 
         duration = duration,
 
-        icon = data.icon or '⏳',
+        icon = icon,
 
-        color = data.color or 'primary'
+        color = color
     })
 
 
