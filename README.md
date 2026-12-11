@@ -1,15 +1,13 @@
 # ✦ mt_lib
 
-**A clean, framework-aware utility library for FiveM.**  
+**A clean, framework-aware utility library for FiveM.**
 Small Lua APIs, useful client/server helpers, and a polished NUI — with notifications built to feel like part of your server, not an afterthought.
 
 ![FiveM](https://img.shields.io/badge/FiveM-resource-5865F2?style=flat-square)
 ![Lua 5.4](https://img.shields.io/badge/Lua-5.4-2C2D72?style=flat-square)
 ![Version](https://img.shields.io/badge/version-2.0.0-22C55E?style=flat-square)
 
----
-
-## ⚡ What’s inside
+## What’s inside
 
 | Module | What it does |
 | --- | --- |
@@ -18,18 +16,16 @@ Small Lua APIs, useful client/server helpers, and a polished NUI — with notifi
 | **Input dialogs** | NUI form dialogs with submit and cancel results |
 | **Menus** | Register, show, and remove menus with selection and close callbacks |
 | **Callbacks** | Promise-based client-to-server requests and server callback registration |
+| **OX compatibility** | Optional fallback bridge for `ox_lib` notification, progress, and input APIs |
 | **Framework bridge** | Detects ESX, QBCore, vRP, or standalone |
 | **Player helpers** | Common client and server player/entity information |
 | **Inventory bridge** | Item operations for ESX and QBCore |
 | **Zones & targets** | Lightweight client-side proximity zones and entity interactions |
-| **State & locale** | Global state helpers and 15 bundled locales |
+| **State & locale** | Global state helpers and bundled locales |
 | **Permissions** | ACE permission checks |
+| **Version check** | Optional GitHub update check on server start and at a configured interval |
 
-> **Compatibility note:** framework detection includes ESX, QBCore, and vRP. Inventory operations are currently implemented for ESX and QBCore; standalone and vRP inventory operations return without performing an inventory change. Permission helpers use FiveM ACE.
-
----
-
-## 🚀 Install
+## Install
 
 1. Put the resource folder in your server’s `resources` directory.
 2. Start it before resources that use it:
@@ -43,13 +39,16 @@ ensure my_resource
 
 The public resource name must be `mt_lib` when you call it through `exports.mt_lib`.
 
-### Troubleshooting missing script warnings
+## Troubleshooting missing script warnings
 
-If the server reports that it cannot find `modules/ox_compat/client.lua` or `modules/version/server.lua`, check that it is loading the current `mt_lib` resource files. The current `fxmanifest.lua` does not reference these scripts, and they are not included in this version. Update or replace the resource folder with the matching repository version, then restart it. If you are using a custom fork that requires either script, restore the corresponding file or remove its stale entry from `fxmanifest.lua`.
+The current resource includes:
 
----
+- `mt_lib/modules/ox_compat/client.lua`
+- `mt_lib/modules/version/server.lua`
 
-## 🔔 Notifications
+If your server still reports that either file is missing, the server is loading an older copy or a stale resource folder. Replace the old folder with the latest `mt_lib` release and restart the server. Do not copy only `fxmanifest.lua`; it must match the complete resource directory.
+
+## Notifications
 
 Call the notification API from a **client** script:
 
@@ -64,11 +63,7 @@ mt.lib.notify({
 })
 ```
 
-Supported `type` values: `success`, `error`, `warning`, `info`. Unknown types fall back to `info`. The icon is optional; the UI selects a type-specific icon if none is supplied.
-
-Notifications can be placed at `top-right`, `top-left`, `top-center`, `bottom-right`, `bottom-left`, or `bottom-center`. They can be dismissed with the close button, and hovering pauses the timeout.
-
-Run `/mt_lib` in-game to open the position settings. Select one of the six screen locations; the choice is saved for that player and used for notifications unless a specific notification passes its own `position`. Use **Send test notification** to preview the toast at the selected location.
+Supported `type` values: `success`, `error`, `warning`, `info`. Unknown types fall back to `info`. Notifications can be placed at `top-right`, `top-left`, `top-center`, `bottom-right`, `bottom-left`, or `bottom-center`.
 
 ### Use from another resource
 
@@ -87,16 +82,35 @@ Set defaults in `mt_lib/config.lua`; per-notification `duration` and `position` 
 ```lua
 mt.config.notifications = {
     duration = 5000,
-    maxVisible = 4,
+    maxVisible = 5,
     position = 'top-right'
 }
 ```
 
-`maxVisible` limits how many notifications remain on screen. When the limit is reached, the oldest one is removed.
+## OX compatibility
 
----
+The client compatibility module exposes mt_lib fallbacks for common `ox_lib`-style calls:
 
-## 🧭 UI APIs
+```lua
+exports.mt_lib:oxNotify({
+    title = 'Character saved',
+    description = 'Your character was updated.',
+    type = 'success'
+})
+
+local completed = exports.mt_lib:oxProgressBar({
+    duration = 3000,
+    label = 'Saving character'
+})
+
+local result = exports.mt_lib:oxInputDialog('Character details', {
+    { type = 'input', label = 'First name', required = true }
+})
+```
+
+If `ox_lib` is running, these helpers prefer the matching `ox_lib` export. Otherwise, they fall back to mt_lib’s native UI.
+
+## UI APIs
 
 ### Progress
 
@@ -133,8 +147,6 @@ The result is `nil` if the dialog is cancelled.
 
 ### Menus
 
-Menus use an `items` array (not `options`):
-
 ```lua
 mt.lib.registerMenu('player-actions', {
     title = 'Player actions',
@@ -144,10 +156,6 @@ mt.lib.registerMenu('player-actions', {
             description = 'Show your player ID',
             icon = '🪪',
             value = 'check-id'
-        },
-        {
-            label = 'Open settings',
-            value = 'settings'
         }
     },
     onSelect = function(value, item)
@@ -163,11 +171,9 @@ mt.lib.showMenu('player-actions')
 
 Use `mt.lib.hideMenu()` to close the active menu and `mt.lib.unregisterMenu(id)` to remove a registered menu.
 
----
+## Client and server callbacks
 
-## 🔁 Client ↔ server callbacks
-
-Register callbacks on the **server**. The first argument is the requesting player’s source:
+Register callbacks on the server:
 
 ```lua
 mt.lib.registerCallback('getPlayerName', function(source)
@@ -175,15 +181,13 @@ mt.lib.registerCallback('getPlayerName', function(source)
 end)
 ```
 
-Call it from the **client**; arguments after the callback name are passed to the server handler:
+Call it from the client:
 
 ```lua
 local playerName = mt.lib.callback('getPlayerName')
 ```
 
----
-
-## 🧰 Other helpers
+## Other helpers
 
 All helpers are available through `mt.lib` in their respective client or server context and as resource exports.
 
@@ -198,20 +202,26 @@ All helpers are available through `mt.lib` in their respective client or server 
 | State | `setState`, `getState`, `hasState`, `removeState`, `getAllState` |
 | Permissions | `hasPermission`, `hasAnyPermission`, `hasAllPermissions` |
 | Locale | `t`, `hasLocale`, `getLocale`, `getLocales` |
+| Version | `checkForUpdate`, `getVersionInfo` |
 
-For exact arguments, return values, and the client/server context of a helper, see its source under [`mt_lib/modules/`](./mt_lib/modules/).
-
----
-
-## 🎨 UI & languages
+## UI & languages
 
 The NUI uses plain HTML, CSS, and JavaScript and does not require a separate build step. Customize its visual styles in [`mt_lib/web/style.css`](./mt_lib/web/style.css).
 
 Choose a bundled locale with `mt.config.locale`. Available locales: `cs`, `da`, `de`, `en`, `es`, `fi`, `fr`, `it`, `nl`, `no`, `pl`, `pt`, `ru`, `sv`, `tr`.
 
----
+Version checking is controlled by `mt.config.github`:
 
-## 📁 Repository layout
+```lua
+mt.config.github = {
+    version = 'https://raw.githubusercontent.com/MTCore-DK/mt_lib/main/version.txt',
+    repo = 'https://github.com/MTCore-DK/mt_lib',
+    enabled = true,
+    interval = 60
+}
+```
+
+## Repository layout
 
 ```text
 README.md
@@ -222,18 +232,18 @@ mt_lib/
 ├── types.lua
 ├── locales/
 ├── modules/
+│   ├── ox_compat/client.lua
+│   └── version/server.lua
 └── web/
     ├── index.html
     ├── script.js
     └── style.css
 ```
 
----
-
-## 📄 License
+## License
 
 See the repository’s license file for usage and redistribution terms.
 
-## 💜 Credits
+## Credits
 
 Made by **MT Core** for the FiveM community.
