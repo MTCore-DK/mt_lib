@@ -4,7 +4,7 @@ game 'gta5'
 name 'mt_lib'
 author 'MT Core'
 description 'Modern shared utility library for FiveM'
-version '2.0.0'
+version '2.0.1'
 
 lua54 'yes'
 
