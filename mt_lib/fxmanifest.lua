@@ -4,7 +4,7 @@ game 'gta5'
 name 'mt_lib'
 author 'MT Core'
 description 'Modern shared utility library for FiveM'
-version '2.0.1'
+version '2.1.0'
 
 lua54 'yes'
 
@@ -37,7 +37,11 @@ shared_scripts {
     'modules/locale/shared.lua',
 
     -- Framework
-    'modules/framework/shared.lua'
+    'modules/framework/shared.lua',
+
+    -- General utilities
+    'modules/utils/table.lua',
+    'modules/utils/string.lua'
 }
 
 
@@ -60,6 +64,10 @@ client_scripts {
 
     -- Player
     'modules/player/client.lua',
+
+    -- Vehicles and weapons
+    'modules/vehicles/client.lua',
+    'modules/weapons/client.lua',
 
     -- Zones
     'modules/zones/client.lua',
@@ -85,6 +93,10 @@ server_scripts {
 
     -- Inventory
     'modules/inventory/server.lua',
+
+    -- Commands and server vehicle helpers
+    'modules/commands/server.lua',
+    'modules/vehicles/server.lua',
 
     -- Version
     'modules/version/server.lua'

@@ -5,7 +5,7 @@ Small Lua APIs, useful client/server helpers, and a polished NUI — with notifi
 
 ![FiveM](https://img.shields.io/badge/FiveM-resource-5865F2?style=flat-square)
 ![Lua 5.4](https://img.shields.io/badge/Lua-5.4-2C2D72?style=flat-square)
-![Version](https://img.shields.io/badge/version-2.0.0-22C55E?style=flat-square)
+![Version](https://img.shields.io/badge/version-2.1.0-22C55E?style=flat-square)
 
 ## What’s inside
 
@@ -19,6 +19,10 @@ Small Lua APIs, useful client/server helpers, and a polished NUI — with notifi
 | **OX compatibility** | Optional fallback bridge for `ox_lib` notification, progress, and input APIs |
 | **Framework bridge** | Detects ESX, QBCore, vRP, or standalone |
 | **Player helpers** | Common client and server player/entity information |
+| **Vehicle helpers** | Vehicle details, nearest-vehicle lookup, and server network-ID lookup |
+| **Weapon helpers** | Read current weapon, check ownership, and give or remove weapons on the client |
+| **Commands** | Register server commands with optional ACE checks and console control |
+| **Utilities** | Table copy/search/count and string trimming/prefix/suffix helpers |
 | **Inventory bridge** | Item operations for ESX and QBCore |
 | **Zones & targets** | Lightweight client-side proximity zones and entity interactions |
 | **State & locale** | Global state helpers and bundled locales |
@@ -196,6 +200,10 @@ All helpers are available through `mt.lib` in their respective client or server 
 | Framework | `getFramework`, `getFrameworkCore`, `isFramework`, `isFrameworkReady` |
 | Client player | `getPed`, `getPlayerId`, `getServerId`, `getPlayerName`, `getCoords`, `getHeading`, `getVehicle`, `isInVehicle`, `getHealth`, `getArmour`, `getCurrentWeapon` |
 | Server player | `getPlayer`, `getPlayerName`, `getIdentifiers`, `getIdentifier`, `isPlayerOnline`, `getPlayers` |
+| Vehicles (client) | `getVehicleDetails`, `getVehiclePlate`, `getClosestVehicle`, `isVehicleDriver` |
+| Vehicles (server) | `getVehicleFromNetId`, `getVehicleDetailsFromNetId` |
+| Weapons (client) | `getWeaponInfo`, `hasWeapon`, `giveWeapon`, `removeWeapon` |
+| Commands (server) | `registerCommand` |
 | Inventory | `addItem`, `removeItem`, `getItem`, `getItemCount`, `hasItem` |
 | Zones | `addZone`, `removeZone`, `getZone`, `getZones`, `isInsideZone` |
 | Targets | `addTarget`, `removeTarget`, `getTarget`, `getTargets` |
@@ -203,6 +211,30 @@ All helpers are available through `mt.lib` in their respective client or server 
 | Permissions | `hasPermission`, `hasAnyPermission`, `hasAllPermissions` |
 | Locale | `t`, `hasLocale`, `getLocale`, `getLocales` |
 | Version | `checkForUpdate`, `getVersionInfo` |
+| Utilities (shared) | `tableContains`, `tableSize`, `deepCopy`, `trim`, `startsWith`, `endsWith` |
+
+### Register a server command
+
+```lua
+mt.lib.registerCommand('announce', {
+    permission = 'mt.announce',
+    allowConsole = true
+}, function(source, args, raw)
+    local message = table.concat(args, ' ')
+    print(('Announcement: %s'):format(message))
+end)
+```
+
+### Vehicle and weapon helpers
+
+```lua
+local vehicle = mt.lib.getVehicleDetails()
+local weapon = mt.lib.getWeaponInfo()
+
+local nearbyVehicle, distance = mt.lib.getClosestVehicle(nil, 8.0)
+```
+
+Weapon give/remove helpers run on the client ped. Use server-side permission and validation in your own event handlers before asking a client to change their loadout.
 
 ## UI & languages
 
@@ -232,8 +264,15 @@ mt_lib/
 ├── types.lua
 ├── locales/
 ├── modules/
-│   ├── ox_compat/client.lua
-│   └── version/server.lua
+│   ├── commands/
+│   ├── ox_compat/
+│   │   └── client.lua
+│   ├── vehicles/
+│   ├── weapons/
+│   ├── utils/
+│   ├── version/
+│   │   └── server.lua
+│   └── ...
 └── web/
     ├── index.html
     ├── script.js
